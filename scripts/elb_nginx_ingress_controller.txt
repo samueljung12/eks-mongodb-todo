@@ -1,0 +1,21 @@
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.8.1/deploy/static/provider/aws/deploy.yaml
+
+# This manifest deploys the NGINX Ingress Controller itself
+# It creates the controller deployment and the Service of type LoadBalancer that provisions the AWS ELB.
+# Without this, the Ingress resource I applied won't be served, because there's no ingress controller watching and routing traffic
+
+
+
+
+
+
+
+# So my deployment workflow would look like:
+# Run the above command to install NGINX Ingress Controller w/ AWS Load Balancer
+# Deploy my web app deployment file and clusterIP service 
+# Deploy my ingress resource pointing to my web app service 
+
+
+
+
+# After this, external traffic hits the AWS ELB --> Routes to NGINX ingress pods --> routes to my app service --> and finally my web app pods 
