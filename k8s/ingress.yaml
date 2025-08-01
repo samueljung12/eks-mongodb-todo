@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web-app-sjung-ingress
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web-app-sjung
+            port:
+              number: 80
+
+
+
+
+# This defines the external routing rules
+# The NGINX Ingress Controller watches this and configures itself accordingly
+# This is the bridge between external traffic and my app service
+# The service must be of type ClusterIP for the ingress to route traffic to it

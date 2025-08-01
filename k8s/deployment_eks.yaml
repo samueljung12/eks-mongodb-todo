@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app-sjung
+  labels:
+    app: web-app-sjung
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web-app-sjung
+  template:
+    metadata:
+      labels:
+        app: web-app-sjung
+    spec:
+      containers:
+      - name: web-app
+        image: 345594581443.dkr.ecr.us-east-1.amazonaws.com/web-app-sjung:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: MONGODB_URI
+          value: "mongodb://admin:bambiYuna12%40%21@10.50.0.207:27017/go-mongodb?authSource=admin"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-app-sjung
+spec:
+  type: ClusterIP
+  selector:
+    app: web-app-sjung
+  ports:
+  - port: 80
+    targetPort: 8080
+
+
+
+# This exposes my pods internally inside the cluster
+# The ingress controller routes traffic to this service
+# This service must exist for the ingress backend to point to
+
