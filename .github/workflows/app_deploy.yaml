@@ -1,0 +1,61 @@
+name: Build & Deploy App
+
+on:
+  push:
+    paths:
+      - 'app/**'
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: us-east-1
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Log in to AWS ECR
+      id: login-ecr
+      uses: aws-actions/amazon-ecr-login@v1
+
+    - name: Build Docker image
+      run: |
+        IMAGE_TAG=${{ github.sha }}
+        docker build -t my-ecr-repo:${IMAGE_TAG} app/
+        docker tag my-ecr-repo:${IMAGE_TAG} ${{ steps.login-ecr.outputs.registry }}/my-ecr-repo:${IMAGE_TAG}
+
+    - name: Scan Docker image with Trivy
+      uses: aquasecurity/trivy-action@master
+      with:
+        image-ref: ${{ steps.login-ecr.outputs.registry }}/my-ecr-repo:${{ github.sha }}
+        severity: CRITICAL,HIGH,MEDIUM
+        ignore-unfixed: true
+
+    - name: Push Docker image
+      run: |
+        IMAGE_TAG=${{ github.sha }}
+        docker push ${{ steps.login-ecr.outputs.registry }}/my-ecr-repo:${IMAGE_TAG}
+
+    - name: Update k8s manifests with new image
+      run: |
+        IMAGE_TAG=${{ github.sha }}
+        sed -i "s|image: my-ecr-repo:.*|image: ${{ steps.login-ecr.outputs.registry }}/my-ecr-repo:${IMAGE_TAG}|g" app/k8s/deployment.yaml
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        aws-region: us-east-1
+        role-to-assume: arn:aws:iam::YOUR_ACCOUNT_ID:role/YOUR_EKS_ROLE
+        role-session-name: github-actions
+
+    - name: Update kubeconfig
+      run: |
+        aws eks update-kubeconfig --name cluster-sjung-2 --region us-east-1
+
+    - name: Deploy to EKS
+      run: |
+        kubectl apply -f app/k8s/deployment_eks.yaml
+        kubectl apply -f app/k8s/ingress.yaml

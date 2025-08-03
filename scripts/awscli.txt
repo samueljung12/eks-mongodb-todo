@@ -1,0 +1,74 @@
+eksctl create cluster \
+--name clusters-sjung-5 \
+--version 1.29 \
+--region us-east-2 \
+--nodegroup-name nodes-sjung-5 \
+--node-type t3.medium \
+--nodes 1 \
+--nodes-min 1 \
+--nodes-max 1 \
+--managed \
+--node-private-networking \
+--vpc-private-subnets subnet-0b07790ea760f68b5,subnet-0127c9a322a6b997a,subnet-05de09d8480ad7eaf
+
+
+
+
+
+
+eksctl create cluster \
+  --name clusters-sjung-6 \
+  --version 1.29 \
+  --region us-east-2 \
+  --nodegroup-name nodes-sjung-6 \
+  --node-type t3.medium \
+  --nodes 1 \
+  --nodes-min 1 \
+  --nodes-max 1 \
+  --managed \
+  --node-private-networking \
+  --vpc-private-subnets subnet-0451a613a7484b53a,subnet-0640478c3f1205027
+
+
+  eksctl create cluster \
+  --name cluster-sjung-2 \
+  --version 1.29 \
+  --region us-east-1 \
+  --nodegroup-name nodes-sjung-2 \
+  --node-type t3.medium \
+  --nodes 1 \
+  --nodes-min 1 \
+  --nodes-max 1 \
+  --managed \
+  --node-private-networking \
+  --vpc-private-subnets subnet-0451a613a7484b53a,subnet-0640478c3f1205027
+
+
+# --node-private-networking
+# ensures that the worker nodes (EC2 instances) are 
+# launched in private subnets and do not get public IP addresses.
+# this only affects the nodes, not the entire cluster or control plane
+
+
+
+
+
+aws ec2 run-instances \
+  --image-id ami-076838d6a293cb49e \
+  --count 1 \
+  --instance-type t2.micro \
+  --key-name bambino-gambino-sjung \
+  --security-groups sg-0ac46f6ed6fe5c84c \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=Ubuntu20.04MongoDB}]'
+
+
+aws ec2 run-instances \
+  --image-id ami-0fb0b230890ccd1e6 \
+  --count 1 \
+  --instance-type t2.micro \
+  --key-name wiz-sjung \
+  --security-group-ids sg-0ab99c3afccdee0f7 \
+  --subnet-id subnet-039c97a1118cc5a58 \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=Ubuntu20.04MongoDB}]'
+
+

@@ -20,8 +20,13 @@ spec:
         ports:
         - containerPort: 8080
         env:
+        # - name: MONGODB_URI
+        #   value: "mongodb://admin:bambiYuna12%40%21@10.50.0.207:27017/go-mongodb?authSource=admin"
         - name: MONGODB_URI
-          value: "mongodb://admin:bambiYuna12%40%21@10.50.0.207:27017/go-mongodb?authSource=admin"
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-uri-secret
+              key: uri
 ---
 apiVersion: v1
 kind: Service
