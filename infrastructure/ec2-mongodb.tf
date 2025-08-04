@@ -31,3 +31,27 @@ resource "aws_instance" "mongodb" {
               # Optionally configure mongod.conf to bind only to internal IPs, enable auth, etc.
               EOF
 }
+
+resource "aws_security_group" "allow_ssh" {
+  name        = "allow-ssh-public"
+  description = "Allow SSH from anywhere"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"] # ⚠️ public SSH
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "allow-ssh"
+  }
+}
